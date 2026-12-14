@@ -1,0 +1,51 @@
+{
+  "name": "hindawy-ai-workspace-instinct",
+  "private": true,
+  "version": "1.0.0",
+  "description": "HINDAWY AI WORKSPACE - Instinct edition. Private multi-agent creative intelligence workspace on Cloudflare Workers.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.app.json --noEmit && tsc -p tsconfig.worker.json --noEmit",
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:integration": "node scripts/e2e.mjs",
+    "test:e2e": "node scripts/e2e.mjs",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "screenshots": "node scripts/screenshots.mjs",
+    "deploy": "npm run build && wrangler deploy",
+    "test:all": "vitest run && node scripts/e2e.mjs"
+  },
+  "dependencies": {
+    "@tanstack/react-query": "^5.62.0",
+    "hono": "^4.6.14",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.1.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.0.0",
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@eslint/js": "^9.17.0",
+    "@types/node": "^22.10.2",
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.17.0",
+    "globals": "^15.14.0",
+    "postcss": "^8.4.49",
+    "puppeteer-core": "^26.0.0",
+    "tailwindcss": "^3.4.17",
+    "typescript": "^5.7.2",
+    "typescript-eslint": "^8.18.1",
+    "vite": "^6.0.5",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.0.0"
+  }
+}

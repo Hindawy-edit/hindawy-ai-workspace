@@ -1,0 +1,20 @@
+# Copy to .dev.vars for local development. NEVER commit .dev.vars.
+# All values below are placeholders. Real keys live in Cloudflare Worker Secrets.
+
+# --- Auth ---
+# dev = local only (rejected when ENVIRONMENT=production). access = Cloudflare Access JWT.
+AUTH_MODE=dev
+# Cloudflare Access team domain and application audience tag (Access > Applications)
+ACCESS_TEAM_DOMAIN=your-team.cloudflareaccess.com
+ACCESS_AUD=0000000000000000000000000000000000000000000000000000000000000000
+OWNER_EMAIL=owner@example.com
+
+# --- Providers (free tiers only) ---
+PROVIDER_MODE=mock
+OPENROUTER_API_KEY=
+OPENROUTER_BASE_URL=https://openrouter.ai/api/v1
+GEMINI_API_KEY=
+TAVILY_API_KEY=
+
+# inline = local orchestrator (default); workflow = Workers Workflows (production)
+# ORCHESTRATOR=inline

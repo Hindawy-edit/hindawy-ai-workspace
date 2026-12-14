@@ -1,0 +1,45 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hindawy-ai-workspace",
+  "main": "./src/worker/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*", "/ws/*", "/"]
+  },
+  "observability": { "enabled": true },
+  // Production values. Local development overrides these in .dev.vars (git-ignored):
+  // ENVIRONMENT=development, AUTH_MODE=dev, PROVIDER_MODE=mock.
+  "vars": {
+    "ENVIRONMENT": "production",
+    "AUTH_MODE": "passcode",
+    "PROVIDER_MODE": "live",
+    "ORCHESTRATOR": "workflow",
+    "FREE_ONLY": "true",
+    "APP_NAME": "HINDAWY AI WORKSPACE"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hindawy-ai-workspace",
+      "database_id": "REPLACE_WITH_YOUR_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  // Object storage. KV is the live backend: free on this account, no billing details required.
+  // R2 would be preferred if it were bound, but it is not, because enabling R2 asks for a card.
+  // With neither binding, file routes answer 503 storage_unavailable and everything else runs.
+  "kv_namespaces": [{ "binding": "UPLOADS", "id": "REPLACE_WITH_YOUR_KV_NAMESPACE_ID" }],
+  "durable_objects": { "bindings": [{ "name": "RUN_ROOM", "class_name": "RunRoom" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RunRoom"] }],
+  "workflows": [
+    {
+      "name": "hindawy-run-workflow",
+      "binding": "RUN_WORKFLOW",
+      "class_name": "RunWorkflow"
+    }
+  ]
+}
