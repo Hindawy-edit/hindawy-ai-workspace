@@ -1,9 +1,37 @@
 # HINDAWY AI WORKSPACE
 
-**مساحة عمل شخصية للذكاء الاصطناعي — تجربة شخصية، مش منتج.**
-**A personal multi-model AI workspace, built as an experiment, not a product.**
+**One brief in. One cited answer out: planned, researched and reviewed by a team of eight AI agents that run on free-tier models only.**
 
-![Workspace](docs/screenshots/01-workspace-dark.png)
+[![CI](https://github.com/Hindawy-edit/hindawy-ai-workspace/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Hindawy-edit/hindawy-ai-workspace/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
+[![Model cost](https://img.shields.io/badge/model%20cost-%240%20by%20design-brightgreen)](#free-tier-only-is-enforced-in-code)
+
+![HINDAWY AI WORKSPACE](docs/screenshots/01-workspace-dark.png)
+
+A personal multi-model AI workspace: React SPA + Cloudflare Workers + D1 + Durable Objects. You send one brief. A **Chief Planner** splits it into tasks, two **Researchers** gather real sources, a **Graphic Design Analyst** and a **Motion Design Analyst** read the images and video frames you supply, an **Independent Reviewer** reviews the work blind, and a **Final Synthesizer** returns one answer with its source links. Every run exposes its plan, each agent's activity and a full event timeline.
+
+Built and maintained by **Abdulrhman Hindawy** ([@Hindawy-edit](https://github.com/Hindawy-edit)), who is the project's owner and main maintainer.
+
+**Jump to:** [Why it's interesting](#why-its-interesting) · [Run it locally in two commands](#quick-start-no-keys-needed) · [How a run works](#how-a-run-works) · [Docs index](docs/README.md)
+
+---
+
+## Why it's interesting
+
+- **A router that refuses to spend money.** Every model call must hit an endpoint whose free entitlement was verified by a real call through the app. `FREE_ONLY=true` refuses anything else, and there is no paid fallback: when a free quota is spent the run fails with `quota_exhausted` instead of quietly spending. The whole project runs at $0 by design, and that rule lives in code, not in a README.
+- **Two-level model registry.** A **canonical model** (one identity per model) and **provider endpoints** (one row per provider serving it, each with its own billing status, quota, modalities and data-use policy). Routing is quota-aware and capability-aware, so the same model can be served by several providers and fail over when one runs dry.
+- **A reviewer that cannot see who wrote what.** The independent review step reads the work blind, and a run gets at most two revision cycles before it has to ship.
+- **Answers carry their evidence.** Research must cite a source URL that was actually observed. A detail the source does not confirm comes back as `null` with the gap named, rather than filled in.
+- **The team is data, not code.** Agents, prompts and routing live in SQL migrations and are editable in Agent Studio, with prompt edits creating a new version.
+- **It boots with no keys and no network.** `PROVIDER_MODE=mock` + `AUTH_MODE=dev` + `FREE_ONLY=true` runs the whole app locally in two commands, and every mock answer is labelled "fixture provider" so it can never be mistaken for real model output. All fifteen screenshots in `docs/screenshots/` were captured that way.
+- **Bilingual by design.** Full Arabic RTL alongside English, dark and light themes, mobile layout.
+
+| | |
+| --- | --- |
+| ![Agent Studio](docs/screenshots/05-agent-studio.png) | ![Model team](docs/screenshots/15-model-team.png) |
+| Agent Studio: the team is data, prompts are versioned | Model team: one model identity, every free provider wired behind it |
 
 ---
 
@@ -41,9 +69,13 @@ One chat, one brief, one answer with sources. A team of agents works the brief: 
 
 It is a personal experiment by **Abdulrhman Hindawy**, who is the project's **main maintainer**: the specification, the change orders and the code all come from this project. It is not a product, and nothing here claims to be.
 
+### Free tier only is enforced in code
+
+Every model call must hit a verified $0 endpoint. `FREE_ONLY=true` refuses anything else, and there is no paid fallback: when a free quota is spent the run fails with `quota_exhausted` instead of quietly spending money.
+
 ### Design rules
 
-- **Free tier only.** Every model call must hit a verified $0 endpoint. `FREE_ONLY=true` refuses anything else, and there is no paid fallback: when a free quota is spent the run fails with `quota_exhausted` instead of quietly spending money.
+- **Free tier only.** See above; the guard sits in the provider adapter, not in configuration.
 - **Nothing invented.** Research answers must cite an observed source URL. A detail the source does not confirm is returned as null, with the gap named.
 - **Everything labelled.** Mock answers carry a "fixture provider" badge, estimated easing values are called estimates, and a planner output that fails validation is replaced by a deterministic fallback plan that says so.
 - **Agents are data.** The team lives in SQL migrations and is editable in Agent Studio, not hard-coded in the engine.
@@ -93,10 +125,10 @@ Endpoints are promoted to `free_active` only by a real call through the app. On 
 
 | | |
 | --- | --- |
-| ![Agent Studio](docs/screenshots/05-agent-studio.png) | ![Usage and quotas](docs/screenshots/11-usage.png) |
-| Agent Studio: the team is data, prompts are versioned | Usage and quotas per provider |
-| ![Arabic RTL](docs/screenshots/13-workspace-arabic-rtl.png) | ![Model team](docs/screenshots/15-model-team.png) |
-| Arabic RTL workspace | Model team: one identity, many endpoints |
+| ![Arabic RTL](docs/screenshots/13-workspace-arabic-rtl.png) | ![Usage and quotas](docs/screenshots/11-usage.png) |
+| Arabic RTL workspace | Usage and quotas per provider |
+| ![Research](docs/screenshots/08-research.png) | ![Mobile](docs/screenshots/14-mobile-workspace.png) |
+| Research runs and their sources | Mobile workspace |
 
 All fifteen screenshots in `docs/screenshots/` were captured from a local dev server running the fixture provider, so they show the real UI with no real model output and no personal data.
 
@@ -122,7 +154,7 @@ npm run test:e2e       # HTTP integration suite against the real local Workers r
 npm run build          # production build into dist/
 ```
 
-`docs/TESTING.md` says exactly what each command covers.
+`docs/TESTING.md` says exactly what each command covers. CI runs typecheck, lint, the unit suite and the build on every push (`.github/workflows/ci.yml`).
 
 ### Documentation
 
@@ -138,7 +170,7 @@ npm run build          # production build into dist/
 
 ### Honest state
 
-- A personal experiment with a single owner: no per-person accounts, no billing, no onboarding, no SLA.
+- A personal experiment with a single owner: no per-person accounts, no billing, no onboarding, no SLA, no outside users yet. It is not a product.
 - The live deployment is private and its URL is not published here.
 - R2 is not enabled on the owner's account, so uploads use KV. The R2 code path exists and is unit-tested with a fake bucket, but has never run against a real bucket.
 - Video and audio analysis are paid at the provider, so they are disabled until a free route exists.
@@ -149,4 +181,4 @@ MIT - see `LICENSE`.
 
 ### Maintainer
 
-**Abdulrhman Hindawy** ([@Hindawy-edit](https://github.com/Hindawy-edit)) - owner of the project and its main maintainer.
+**Abdulrhman Hindawy** ([@Hindawy-edit](https://github.com/Hindawy-edit)) - owner of the project and its main maintainer. This is a one-person project: every commit, the specification and the change orders come from him.
